@@ -1,39 +1,38 @@
-2026/11/30 13:29:29 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\w311g\PycharmProjects\JupyterProject1\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
 sales: 2935849 -> 2930297 rows after cleaning
 grid: 11069101 rows total; month 33: 221802 rows = 42 shops x 5281 items; mean y 0.258; test rows 214200
 sales: 2935849 -> 2930297 rows after cleaning
-[    28s] frame (11069101, 32), memory 0.94 GB
+[    27s] frame (11069101, 32), memory 0.94 GB
 sales: 2935849 -> 2930297 rows after cleaning
-[    40s] errors done
-[    45s] slices done
-[   116s] R1 frac 1.0 seed -1 done
-[   157s] R1 frac 0.5 seed 0 done
-[   199s] R1 frac 0.5 seed 1 done
-[   240s] R1 frac 0.5 seed 2 done
-[   258s] R1 frac 0.2 seed 0 done
-[   276s] R1 frac 0.2 seed 1 done
-[   290s] R1 frac 0.2 seed 2 done
+[    39s] errors done
+[    44s] slices done
+[   118s] R1 frac 1.0 seed -1 done
+[   160s] R1 frac 0.5 seed 0 done
+[   202s] R1 frac 0.5 seed 1 done
+[   243s] R1 frac 0.5 seed 2 done
+[   263s] R1 frac 0.2 seed 0 done
+[   283s] R1 frac 0.2 seed 1 done
+[   301s] R1 frac 0.2 seed 2 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   315s] R2 sigma 0 seed 0 done
+[   328s] R2 sigma 0 seed 0 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   340s] R2 sigma 0.1 seed 0 done
+[   354s] R2 sigma 0.1 seed 0 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   361s] R2 sigma 0.1 seed 1 done
+[   381s] R2 sigma 0.1 seed 1 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   377s] R2 sigma 0.1 seed 2 done
+[   407s] R2 sigma 0.1 seed 2 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   401s] R2 sigma 0.25 seed 0 done
+[   432s] R2 sigma 0.25 seed 0 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   419s] R2 sigma 0.25 seed 1 done
+[   457s] R2 sigma 0.25 seed 1 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   445s] R2 sigma 0.25 seed 2 done
+[   483s] R2 sigma 0.25 seed 2 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   470s] R2 sigma 0.5 seed 0 done
+[   509s] R2 sigma 0.5 seed 0 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   496s] R2 sigma 0.5 seed 1 done
+[   534s] R2 sigma 0.5 seed 1 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   520s] R2 sigma 0.5 seed 2 done
+[   555s] R2 sigma 0.5 seed 2 done
 sales: 2935849 -> 2930297 rows after cleaning
-[   537s] leak check month 33, sigma 0.5: {'rows': 221802, 'max_abs_diff': 0.0, 'ok': True}
-[   537s] robustness done
-[   537s] wrote results to reports/hw3
+[   579s] leak check month 33, sigma 0.5: {'rows': 221802, 'max_abs_diff': 0.0, 'ok': True}
+[   581s] robustness done
+[   581s] wrote results to reports/hw3
