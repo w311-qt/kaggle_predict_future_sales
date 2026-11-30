@@ -222,6 +222,25 @@ def hypothesis_checks(pool, cfg):
         "median_day", day.median(), len(day))
     add("T2", "new items first sold in their release month: share with first sale after the 10th", "new items",
         "share_after_10", (day > 10).mean(), len(day))
+    # age 1, split by the day of first sale in the release month (only items whose first sale is in that month)
+    a1d = a1.reset_index()
+    rel = a1d.date_block_num - 1
+    a1d["day"] = a1d.item_id.map(first.day).where(a1d.item_id.map(first.block) == rel)
+    a1d = a1d[a1d.day.notna()]
+    for name, g in (("first sale day <= 10", a1d[a1d.day <= 10]), ("first sale day > 10", a1d[a1d.day > 10])):
+        add("T2", "age 1, item level, by day of first sale in the release month: median y_t / item_mean_lag_1", name,
+            "median_ratio_y", (g.y / g.lag).median(), len(g))
+        add("T2", "age 1, item level, by day of first sale in the release month: median pred / item_mean_lag_1", name,
+            "median_ratio_pred", (g.pred / g.lag).median(), len(g))
+    # item level: new items where the T2 (overprediction) SE exceeds the T1 SE (nearly every new item has rows of both types)
+    nw = pool[pool.item_age == -1]
+    se_t = nw.pivot_table(index=["date_block_num", "item_id"], columns="type", values="se", aggfunc="sum", fill_value=0)
+    t2_new = se_t[se_t.get("T2", 0) > se_t.get("T1", 0)].reset_index()[["date_block_num", "item_id"]]
+    d2 = t2_new.item_id.map(first.day)[t2_new.item_id.map(first.block) == t2_new.date_block_num]
+    add("T2", "new items with T2 SE > T1 SE (item level): share with first sale after the 25th of the release month", "new items, T2 SE > T1 SE",
+        "share_after_25", (d2 > 25).mean(), len(d2))
+    add("T2", "all new items (item level): share with first sale after the 25th of the release month", "new items",
+        "share_after_25", (day > 25).mean(), len(day))
     add("T2", "item 4719 (Mad Max PC): day of month of first sale", "item 4719", "day", first.day[4719], 1)
     add("T2", "item 4719 (Mad Max PC): month (date_block_num) of first sale", "item 4719", "date_block_num",
         first.block[4719], 1)
@@ -250,6 +269,9 @@ def hypothesis_checks(pool, cfg):
     add("T4", "share of T4 SE from rows with y == 20", "y == 20", "share_se", t4.se[t4.y == cfg["clip"][1]].sum() / t4.se.sum(),
         (t4.y == cfg["clip"][1]).sum())
 
+    for k, n in y20.type.value_counts().reindex(list(TYPES), fill_value=0).items():
+        add("T4", "rows with y == 20 by error type", k, "rows", n, n)
+
     # T5
     t5 = pool[pool.type == "T5"]
     z = t5[t5.y == 0]
@@ -269,6 +291,50 @@ def first_sale(cfg):
     s = s[s.item_cnt_day > 0]
     key = (s.date_block_num * 100 + s.date.str[:2].astype(int)).groupby(s.item_id).min()
     return pd.DataFrame({"block": key // 100, "day": key % 100})
+
+
+def raw_history(ex, cfg):
+    """Raw sales (no cleaning, all shops, item_cnt_day sum) around the item examples and for the T5 row examples."""
+    s = pd.read_csv(Path(cfg["data_dir"]) / "sales_train.csv", usecols=["date", "date_block_num", "shop_id", "item_id", "item_cnt_day"])
+    s["day"] = pd.to_datetime(s.date, format="%d.%m.%Y")
+    names = pd.read_csv(Path(cfg["data_dir"]) / "items.csv").set_index("item_id").item_name
+    items = ex[ex.level == "item"]
+    pairs = items[["type", "date_block_num", "item_id"]].drop_duplicates(["date_block_num", "item_id"])
+    pos = s[s.item_cnt_day > 0]
+    first_ever = pos.groupby("item_id").day.min()
+    by_month = s[s.item_id.isin(pairs.item_id)].groupby(["item_id", "date_block_num"]).agg(
+        raw=("item_cnt_day", "sum"), shops=("shop_id", "nunique"))
+    in_t = pos[pos.item_id.isin(pairs.item_id)].groupby(["item_id", "date_block_num"]).day.agg(["min", "max"])
+    shops_pos = pos[pos.item_id.isin(pairs.item_id)].groupby(["item_id", "date_block_num", "shop_id"]).item_cnt_day.sum()
+    shops_pos = shops_pos[shops_pos > 0].groupby(level=[0, 1]).size()
+    rows = []
+    for r in pairs.itertuples():
+        row = {"type": r.type, "date_block_num": r.date_block_num, "item_id": r.item_id, "item_name": names[r.item_id],
+               "first_sale_ever": first_ever.get(r.item_id), "first_sale_in_t": in_t["min"].get((r.item_id, r.date_block_num)),
+               "last_sale_in_t": in_t["max"].get((r.item_id, r.date_block_num))}
+        for k in (-2, -1, 0, 1, 2):
+            m = r.date_block_num + k
+            ok = 0 <= m <= 33
+            row[f"raw_m{k:+d}" if k else "raw_m0"] = by_month.raw.get((r.item_id, m), 0.0) if ok else np.nan
+            row[f"shops_m{k:+d}" if k else "shops_m0"] = shops_pos.get((r.item_id, m), 0) if ok else np.nan
+        rows.append(row)
+    hist = pd.DataFrame(rows)
+    for c in ("first_sale_ever", "first_sale_in_t", "last_sale_in_t"):
+        hist[c] = hist[c].dt.strftime("%Y-%m-%d").fillna("-")
+    num = [c for c in hist if c.startswith(("raw_", "shops_"))]
+    hist[num] = hist[num].round(0).astype("Int64")
+
+    rws = ex[(ex.level == "row") & (ex.type == "T5")]
+    out = []
+    for r in rws.itertuples():
+        mine = s[(s.shop_id == r.shop_id) & (s.date_block_num.between(23, 33))]
+        item = mine[mine.item_id == r.item_id].groupby("date_block_num").item_cnt_day.sum()
+        shop = mine.groupby("date_block_num").item_cnt_day.sum()
+        out.append(pd.DataFrame({"type": r.type, "shop_id": r.shop_id, "item_id": r.item_id, "date_block_num": range(23, 34),
+                                 "item_raw": item.reindex(range(23, 34), fill_value=0.0).to_numpy(),
+                                 "shop_raw_all_items": shop.reindex(range(23, 34), fill_value=0.0).to_numpy()}))
+    shop_hist = pd.concat(out, ignore_index=True) if out else pd.DataFrame()
+    return hist, shop_hist.astype({c: "int64" for c in shop_hist if c != "type"})
 
 
 def calibration_by_y(pool):
@@ -374,6 +440,14 @@ def errors_part(d, cfg, start):
     save(cfg, "hypothesis_checks", hyp, "Проверки гипотез по типам ошибок",
          "Проверки с пометкой hindsight используют информацию из месяца t, недоступную на момент прогноза. "
          "День первой продажи берётся из sales_train.csv (первая запись с item_cnt_day > 0).")
+    hist, shop_hist = raw_history(ex, cfg)
+    save(cfg, "example_history", hist, "История продаж товаров из примеров ошибок",
+         "Сырые продажи по всем магазинам, включая магазины вне сетки; sum_y_raw в error_examples - только магазины сетки. "
+         "Без очистки load_sales (дубли, выбросы, слияние магазинов не применяются). raw_m+k: сумма item_cnt_day в месяце t+k "
+         "(пусто вне 0..33), shops_m+k: число магазинов с суммой продаж > 0. Даты первой и последней продажи - по записям "
+         "с item_cnt_day > 0.")
+    save(cfg, "shop_item_history", shop_hist, "История пары магазин-товар для row-примеров T5",
+         "Сырые продажи без очистки: item_raw - товар в этом магазине, shop_raw_all_items - все товары магазина, по месяцам 23..33.")
     cal, cal_y = calibration(pool), calibration_by_y(pool)
     save(cfg, "calibration", cal, "Калибровка прогноза по корзинам pred")
     save(cfg, "calibration_by_y", cal_y, "Калибровка по корзинам фактического y",
