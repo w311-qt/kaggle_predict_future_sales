@@ -1,0 +1,38 @@
+sales: 2935849 -> 2930297 rows after cleaning
+grid: 11069101 rows total; month 33: 221802 rows = 42 shops x 5281 items; mean y 0.258; test rows 214200
+sales: 2935849 -> 2930297 rows after cleaning
+[    27s] frame (11069101, 32), memory 0.94 GB
+sales: 2935849 -> 2930297 rows after cleaning
+[    39s] errors done
+[    44s] slices done
+[   118s] R1 frac 1.0 seed -1 done
+[   160s] R1 frac 0.5 seed 0 done
+[   202s] R1 frac 0.5 seed 1 done
+[   243s] R1 frac 0.5 seed 2 done
+[   263s] R1 frac 0.2 seed 0 done
+[   283s] R1 frac 0.2 seed 1 done
+[   301s] R1 frac 0.2 seed 2 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   328s] R2 sigma 0 seed 0 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   354s] R2 sigma 0.1 seed 0 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   381s] R2 sigma 0.1 seed 1 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   407s] R2 sigma 0.1 seed 2 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   432s] R2 sigma 0.25 seed 0 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   457s] R2 sigma 0.25 seed 1 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   483s] R2 sigma 0.25 seed 2 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   509s] R2 sigma 0.5 seed 0 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   534s] R2 sigma 0.5 seed 1 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   555s] R2 sigma 0.5 seed 2 done
+sales: 2935849 -> 2930297 rows after cleaning
+[   579s] leak check month 33, sigma 0.5: {'rows': 221802, 'max_abs_diff': 0.0, 'ok': True}
+[   581s] robustness done
+[   581s] wrote results to reports/hw3

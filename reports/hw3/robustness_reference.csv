@@ -1,0 +1,11 @@
+metric,value
+"HW2 E3: std over seeds of mean-over-folds RMSE (ddof=1), comparable to rmse_std in R1/R2",0.000886181489534227
+HW2 E3: n model seeds,3.0
+"HW2: std over seeds of per-fold RMSE, averaged over folds",0.0021679183890337354
+HW2: std over folds of seed-mean RMSE,0.05148480036123576
+"E3 HW2 mean RMSE, seed 0",0.7587376037502025
+R1 frac=1.0 mean RMSE (model_seed),0.7587376037502025
+R2 sigma=0 recompute: max abs diff of fold RMSE vs clean (determinism of feature recompute),0.0
+"R2 leak check (noise sigma=0.5, seed 0, only month 33): rows of month 33",221802.0
+R2 leak check: max abs diff of model features in month 33 vs clean,0.0
+"R2 leak check: np.allclose(equal_nan=True), 1 = True",1.0

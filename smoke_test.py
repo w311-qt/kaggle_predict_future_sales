@@ -28,4 +28,10 @@ assert len(table) == 3, table
 assert np.isfinite(table.rmse_mean).all() and table.rmse_mean.between(0, 5).all(), table
 e3 = pd.read_csv("reports/hw2/smoke/preds/E3.csv.gz")
 assert not e3.isna().any().any() and e3.pred.between(0, 20).all()
+subprocess.run([sys.executable, "-m", "src.run_hw3", "--config", "configs/hw3.yaml", "--smoke"], check=True)
+types = pd.read_csv("reports/hw3/smoke/errors_types.csv")
+assert abs(types.share_se.sum() - 1) < 1e-6, types
+slices = pd.read_csv("reports/hw3/smoke/slices.csv")
+assert np.isfinite(slices.rmse).all(), slices
+assert len(pd.read_csv("reports/hw3/smoke/robustness_summary.csv")) > 0
 print("SMOKE OK")

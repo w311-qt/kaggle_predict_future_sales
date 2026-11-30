@@ -1,0 +1,16 @@
+extends: configs/hw2.yaml
+reports_dir: reports/hw3
+
+hw3:
+  model_run: E3                      # analysed model: HW2 run id, params cfg["lgbm"]
+  reference_run: E0
+  preds_dir: reports/hw2/preds       # smoke run overrides
+  small_group: {min_items: 30, min_share_rows: 0.01}
+  spike: {item_total_min: 20, ratio: 3}   # T3: item total y in t >= min and >= ratio * total in t-1
+  age_bins: [0, 1, "2-3", "4-12", "13+"]  # 0 = new item
+  robustness:
+    train_fracs: [1.0, 0.5, 0.2]
+    subsample_seeds: [0, 1, 2]
+    model_seed: 0
+    noise_sigmas: [0, 0.1, 0.25, 0.5]
+    noise_seeds: [0, 1, 2]
