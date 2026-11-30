@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 1 | постановка, EDA, baseline, протокол валидации | [hw1/README.md](hw1/README.md) | LightGBM на 15 лагах 0.778 ± 0.057 |
 | 2 | два улучшения, трекинг в MLflow, шесть абляций | [hw2/README.md](hw2/README.md) | + признаки из названия и профиль магазина 0.760 ± 0.051 |
+| 3 | анализ ошибок, срезы, проверки устойчивости, ограничения | [hw3/README.md](hw3/README.md) | разбор модели ДЗ2, новых улучшений нет |
 
 ## Установка и данные
 
@@ -25,7 +26,7 @@ kaggle competitions download -c competitive-data-science-predict-future-sales -p
 unzip data/competitive-data-science-predict-future-sales.zip -d data
 ```
 
-Быстрая проверка, что всё работает (~20 секунд, 5% товаров):
+Быстрая проверка, что всё работает (~1 минута, 5% товаров):
 
 ```powershell
 .\.venv\Scripts\python.exe smoke_test.py
@@ -38,15 +39,18 @@ unzip data/competitive-data-science-predict-future-sales.zip -d data
 ```text
 hw1/README.md           ДЗ1: постановка, baseline, протокол оценки
 hw2/README.md           ДЗ2: улучшения, эксперименты, абляции
+hw3/README.md           ДЗ3: анализ ошибок, срезы, устойчивость, ограничения
 configs/baseline.yaml   всё настраиваемое: очистка, сетка, лаги, фолды, параметры LightGBM
 configs/hw2.yaml        эксперименты ДЗ2, наследует baseline.yaml
+configs/hw3.yaml        анализ ДЗ3, наследует hw2.yaml
 src/data.py             загрузка, очистка, месячная сетка магазин × товар
 src/features.py         лаговые признаки, срезы A/B/C и новые признаки ДЗ2
 src/train.py            baseline: три модели на одних фолдах, сабмит
 src/evaluate.py         метрики, срезы, кластерный bootstrap, графики
 src/experiments.py      исследовательские вопросы ДЗ1
 src/run_hw2.py          эксперименты ДЗ2: прогон, сравнения, MLflow, графики
-scripts/                запуск baseline и ДЗ2, проверка на утечки
+src/run_hw3.py          ДЗ3: типы ошибок, срезы, проверки устойчивости
+scripts/                запуск baseline, ДЗ2 и ДЗ3, проверка на утечки
 smoke_test.py           быстрый прогон пайплайна
 docs/                   разбор постановки
 notebooks/eda.ipynb     EDA
